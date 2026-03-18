@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MediCore HMS — Full System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#0a0f1e; --bg2:#0d1322; --bg3:#111827;
+  --surface:#162035; --surface2:#1c2840; --surface3:#223050;
+  --accent:#00d4aa; --accent2:#3b9eff; --accent3:#ff6b6b; --accent4:#ffc947; --accent5:#a78bfa;
+  --text:#e8edf8; --text2:#8a96b8; --text3:#4e5a7a;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.12);
+  --radius:14px; --radius-sm:9px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+  --glow-teal:0 0 30px rgba(0,212,170,0.18);
+  --glow-blue:0 0 30px rgba(59,158,255,0.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 5% 15%,rgba(0,212,170,0.06) 0%,transparent 65%),radial-gradient(ellipse 60% 60% at 95% 85%,rgba(59,158,255,0.06) 0%,transparent 65%);pointer-events:none;z-index:0;}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:248px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;transition:transform 0.3s;}
+.logo{padding:26px 22px 18px;border-bottom:1px solid var(--border);}
+.logo-mark{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.logo-name{font-family:'DM Serif Display',serif;font-size:20px;letter-spacing:-0.2px;}
+.logo-name span{color:var(--accent);}
+.logo-tag{font-size:9.5px;color:var(--text3);letter-spacing:1.8px;text-transform:uppercase;margin-top:5px;}
+.nav{padding:14px 10px;flex:1;overflow-y:auto;}
+.nav-group{margin-bottom:22px;}
+.nav-group-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:0 12px;margin-bottom:6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all 0.18s;position:relative;user-select:none;}
+.nav-item:hover{background:var(--surface);color:var(--text);}
+.nav-item.active{background:linear-gradient(120deg,rgba(0,212,170,0.14),rgba(59,158,255,0.09));color:var(--accent);border:1px solid rgba(0,212,170,0.2);}
+.nav-item .ni{font-size:15px;width:20px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--accent3);color:#fff;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:20px;}
+.nav-badge.teal{background:var(--accent);color:#0a0f1e;}
+.sidebar-footer{padding:14px 10px;border-top:1px solid var(--border);}
+.user-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--surface);}
+.u-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.u-name{font-size:13px;font-weight:600;}
+.u-role{font-size:11px;color:var(--text3);}
+.u-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:auto;box-shadow:0 0 8px var(--accent);}
+
+/* ── MAIN ── */
+.main{margin-left:248px;min-height:100vh;position:relative;z-index:1;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 30px;border-bottom:1px solid var(--border);background:rgba(10,15,30,0.75);backdrop-filter:blur(14px);position:sticky;top:0;z-index:100;}
+.page-info h1{font-family:'DM Serif Display',serif;font-size:21px;letter-spacing:-0.3px;}
+.page-info p{font-size:11.5px;color:var(--text3);margin-top:2px;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 14px;}
+.search-bar input{background:none;border:none;outline:none;color:var(--text);font-size:13px;width:190px;font-family:'DM Sans',sans-serif;}
+.search-bar input::placeholder{color:var(--text3);}
+.icon-btn{width:38px;height:38px;border-radius:10px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;position:relative;transition:all 0.18s;}
+.icon-btn:hover{background:var(--surface2);}
+.notif-dot{position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--accent3);border:2px solid var(--bg);}
+
+/* ── PAGES ── */
+.page{display:none;padding:26px 30px;animation:fadeUp 0.35s ease both;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SHARED CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.card-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 14px;border-bottom:1px solid var(--border);}
+.card-head-left .ct{font-size:14px;font-weight:600;}
+.card-head-left .cs{font-size:11px;color:var(--text3);margin-top:2px;}
+.btn-ghost{font-size:12px;color:var(--accent);font-weight:600;background:rgba(0,212,170,0.1);padding:6px 14px;border-radius:8px;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:background 0.18s;}
+.btn-ghost:hover{background:rgba(0,212,170,0.2);}
+.btn-primary{font-size:13px;font-weight:600;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0a0f1e;padding:10px 22px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.18s;display:flex;align-items:center;gap:7px;}
+.btn-primary:hover{opacity:0.88;}
+.btn-secondary{font-size:13px;font-weight:500;background:var(--surface2);color:var(--text2);padding:10px 22px;border-radius:10px;border:1px solid var(--border2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.18s;}
+.btn-secondary:hover{background:var(--surface3);color:var(--text);}
+
+/* ── STATUS PILLS ── */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;}
+.pill::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;}
+.pill-green{background:rgba(0,212,170,0.12);color:var(--accent);}
+.pill-yellow{background:rgba(255,201,71,0.12);color:var(--accent4);}
+.pill-red{background:rgba(255,107,107,0.12);color:var(--accent3);}
+.pill-blue{background:rgba(59,158,255,0.12);color:var(--accent2);}
+.pill-purple{background:rgba(167,139,250,0.12);color:var(--accent5);}
+
+/* ────────────────────────────────────────
+   PAGE 1 — DASHBOARD
+──────────────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s;cursor:default;}
+.kpi:hover{transform:translateY(-3px);box-shadow:var(--glow-teal);}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0;}
+.kpi.k1::before{background:linear-gradient(90deg,var(--accent),transparent);}
+.kpi.k2::before{background:linear-gradient(90deg,var(--accent2),transparent);}
+.kpi.k3::before{background:linear-gradient(90deg,var(--accent3),transparent);}
+.kpi.k4::before{background:linear-gradient(90deg,var(--accent4),transparent);}
+.kpi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.kpi-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;}
+.kpi.k1 .kpi-ico{background:rgba(0,212,170,0.13);}
+.kpi.k2 .kpi-ico{background:rgba(59,158,255,0.13);}
+.kpi.k3 .kpi-ico{background:rgba(255,107,107,0.13);}
+.kpi.k4 .kpi-ico{background:rgba(255,201,71,0.13);}
+.kpi-chg{font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;}
+.up{background:rgba(0,212,170,0.13);color:var(--accent);}
+.dn{background:rgba(255,107,107,0.13);color:var(--accent3);}
+.kpi-val{font-family:'DM Serif Display',serif;font-size:32px;letter-spacing:-1px;line-height:1;margin-bottom:4px;}
+.kpi-lbl{font-size:12px;color:var(--text3);font-weight:500;}
+.dash-mid{display:grid;grid-template-columns:1fr 330px;gap:14px;margin-bottom:24px;}
+.dash-bot{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+
+/* table */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{text-align:left;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);padding:10px 18px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.015);}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s;}
+tbody tr:hover{background:rgba(255,255,255,0.025);}
+tbody tr:last-child{border-bottom:none;}
+td{padding:11px 18px;font-size:13px;vertical-align:middle;}
+.pat-cell{display:flex;align-items:center;gap:10px;}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;}
+.av-sq{border-radius:10px;}
+.pn{font-weight:500;font-size:13px;}
+.pid{font-size:11px;color:var(--text3);}
+
+/* bed bars */
+.bed-body{padding:14px 18px;}
+.bed-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.bed-row:last-child{margin-bottom:0;}
+.bed-dept{font-size:12.5px;font-weight:500;flex:1.2;}
+.bed-bar-bg{flex:2;height:5px;background:var(--surface2);border-radius:10px;overflow:hidden;}
+.bed-bar{height:100%;border-radius:10px;transition:width 1.2s cubic-bezier(0.4,0,0.2,1);}
+.bed-ct{font-size:11.5px;color:var(--text2);min-width:48px;text-align:right;}
+
+/* alert list */
+.alert-row{display:flex;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);transition:background 0.15s;}
+.alert-row:last-child{border-bottom:none;}
+.alert-dot2{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.al-text{font-size:13px;line-height:1.5;}
+.al-time{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* quick stats */
+.qs-body{padding:14px 18px;display:flex;flex-direction:column;gap:10px;}
+.qs-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--surface2);border-radius:10px;}
+.qs-left{display:flex;align-items:center;gap:9px;font-size:13px;}
+.qs-val{font-size:19px;font-weight:700;}
+
+/* doctor on duty */
+.doc-row{display:flex;align-items:center;gap:11px;padding:11px 18px;border-bottom:1px solid var(--border);transition:background 0.15s;cursor:pointer;}
+.doc-row:last-child{border-bottom:none;}
+.doc-row:hover{background:rgba(255,255,255,0.025);}
+.doc-av{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.doc-name{font-size:13px;font-weight:600;}
+.doc-spec{font-size:11px;color:var(--text3);}
+.doc-st{margin-left:auto;font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;}
+.st-av{background:rgba(0,212,170,0.12);color:var(--accent);}
+.st-busy{background:rgba(255,107,107,0.12);color:var(--accent3);}
+.st-off{background:rgba(90,99,128,0.15);color:var(--text3);}
+
+/* ────────────────────────────────────────
+   PAGE 2 — PATIENT REGISTRATION
+──────────────────────────────────────── */
+.reg-layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;}
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.form-steps{display:flex;border-bottom:1px solid var(--border);}
+.step-tab{flex:1;padding:14px 10px;text-align:center;font-size:12px;font-weight:600;color:var(--text3);cursor:pointer;position:relative;transition:color 0.2s;}
+.step-tab.active{color:var(--accent);}
+.step-tab.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);}
+.step-tab.done{color:var(--accent2);}
+.step-num{display:inline-flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;font-size:10px;background:var(--surface2);margin-right:6px;}
+.step-tab.active .step-num{background:var(--accent);color:#0a0f1e;}
+.step-tab.done .step-num{background:var(--accent2);color:#fff;}
+.form-body{padding:24px;}
+.form-section{margin-bottom:24px;}
+.form-section-title{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.form-section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.form-grid{display:grid;gap:14px;}
+.form-grid.g2{grid-template-columns:1fr 1fr;}
+.form-grid.g3{grid-template-columns:1fr 1fr 1fr;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:11.5px;font-weight:600;color:var(--text2);}
+.field input,.field select,.field textarea{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 13px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(0,212,170,0.4);box-shadow:0 0 0 3px rgba(0,212,170,0.08);}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3);}
+.field select option{background:var(--bg3);}
+.field textarea{resize:vertical;min-height:80px;}
+.radio-group{display:flex;gap:10px;}
+.radio-opt{display:flex;align-items:center;gap:7px;padding:9px 14px;border:1px solid var(--border);border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all 0.18s;user-select:none;}
+.radio-opt:hover{border-color:rgba(0,212,170,0.3);color:var(--text);}
+.radio-opt.selected{border-color:var(--accent);color:var(--accent);background:rgba(0,212,170,0.07);}
+.radio-dot{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;}
+.radio-dot.sel::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.form-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--border);background:rgba(255,255,255,0.015);}
+
+/* sidebar panel */
+.reg-side{display:flex;flex-direction:column;gap:14px;}
+.side-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.side-card h3{font-size:13px;font-weight:600;margin-bottom:12px;}
+.preview-field{margin-bottom:10px;}
+.pf-label{font-size:10.5px;color:var(--text3);font-weight:600;letter-spacing:0.8px;margin-bottom:3px;}
+.pf-val{font-size:13px;font-weight:500;}
+.pf-empty{font-size:13px;color:var(--text3);font-style:italic;}
+.id-box{background:linear-gradient(135deg,rgba(0,212,170,0.1),rgba(59,158,255,0.1));border:1px solid rgba(0,212,170,0.2);border-radius:10px;padding:14px;text-align:center;margin-top:4px;}
+.id-label{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.id-val{font-family:'DM Serif Display',serif;font-size:22px;color:var(--accent);}
+.checklist{display:flex;flex-direction:column;gap:7px;}
+.check-item{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--text2);}
+.check-item .ci{font-size:14px;}
+
+/* ────────────────────────────────────────
+   PAGE 3 — BILLING MODULE
+──────────────────────────────────────── */
+.billing-top{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.bill-kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden;}
+.bill-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.bk1::before{background:linear-gradient(90deg,var(--accent),transparent);}
+.bk2::before{background:linear-gradient(90deg,var(--accent2),transparent);}
+.bk3::before{background:linear-gradient(90deg,var(--accent3),transparent);}
+.bk4::before{background:linear-gradient(90deg,var(--accent4),transparent);}
+.bk-val{font-family:'DM Serif Display',serif;font-size:26px;letter-spacing:-0.5px;margin-bottom:3px;}
+.bk-lbl{font-size:11.5px;color:var(--text3);}
+.billing-main{display:grid;grid-template-columns:1fr 360px;gap:16px;}
+.bill-create{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.bill-create-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.bill-create-body{padding:20px;}
+.bill-row-head{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 40px;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);margin-bottom:10px;}
+.bill-col-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);}
+.bill-item-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 40px;gap:10px;align-items:center;margin-bottom:10px;}
+.bill-item-row input,.bill-item-row select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;width:100%;transition:border-color 0.18s;}
+.bill-item-row input:focus,.bill-item-row select:focus{border-color:rgba(0,212,170,0.35);}
+.bill-total-col{font-size:13px;font-weight:600;color:var(--accent);}
+.rm-btn{width:30px;height:30px;border-radius:8px;background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.2);color:var(--accent3);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.18s;font-family:'DM Sans',sans-serif;}
+.rm-btn:hover{background:rgba(255,107,107,0.2);}
+.add-line-btn{display:flex;align-items:center;gap:7px;color:var(--accent2);font-size:13px;font-weight:500;cursor:pointer;padding:8px 0;margin-bottom:20px;transition:color 0.18s;background:none;border:none;font-family:'DM Sans',sans-serif;}
+.add-line-btn:hover{color:var(--accent);}
+.bill-summary{background:var(--surface2);border-radius:10px;padding:16px;margin-bottom:16px;}
+.bs-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;color:var(--text2);}
+.bs-row:last-child{margin-bottom:0;font-size:15px;font-weight:700;color:var(--text);padding-top:10px;border-top:1px solid var(--border);}
+.bill-actions{display:flex;gap:10px;}
+.bill-list-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.bill-list-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;}
+.bill-list-item:hover{background:rgba(255,255,255,0.025);}
+.bill-list-item:last-child{border-bottom:none;}
+.bli-av{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.bli-name{font-size:13px;font-weight:600;}
+.bli-id{font-size:11px;color:var(--text3);}
+.bli-amt{margin-left:auto;text-align:right;}
+.bli-val{font-size:14px;font-weight:700;color:var(--text);}
+.bli-date{font-size:11px;color:var(--text3);}
+
+/* ────────────────────────────────────────
+   PAGE 4 — DOCTOR SCHEDULING
+──────────────────────────────────────── */
+.sched-layout{display:grid;grid-template-columns:1fr 300px;gap:16px;}
+.cal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.cal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+.cal-nav-btn{width:32px;height:32px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all 0.18s;font-family:'DM Sans',sans-serif;}
+.cal-nav-btn:hover{background:var(--surface3);color:var(--text);}
+.cal-month{font-family:'DM Serif Display',serif;font-size:18px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);}
+.cal-day-label{padding:10px 6px;text-align:center;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border);}
+.cal-day{padding:8px 6px;min-height:80px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;position:relative;}
+.cal-day:nth-child(7n){border-right:none;}
+.cal-day:hover{background:rgba(255,255,255,0.03);}
+.cal-day.today{background:rgba(0,212,170,0.05);}
+.cal-day.today .day-num{background:var(--accent);color:#0a0f1e;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;}
+.cal-day.other-month .day-num{color:var(--text3);}
+.day-num{font-size:12.5px;font-weight:600;margin-bottom:4px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;}
+.cal-event{font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ce-teal{background:rgba(0,212,170,0.18);color:var(--accent);}
+.ce-blue{background:rgba(59,158,255,0.18);color:var(--accent2);}
+.ce-red{background:rgba(255,107,107,0.18);color:var(--accent3);}
+.ce-purple{background:rgba(167,139,250,0.18);color:var(--accent5);}
+.sched-side{display:flex;flex-direction:column;gap:14px;}
+.shift-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.shift-item{display:flex;align-items:center;gap:11px;padding:11px 16px;border-bottom:1px solid var(--border);}
+.shift-item:last-child{border-bottom:none;}
+.shift-time{font-size:11px;font-weight:600;color:var(--text3);min-width:68px;}
+.shift-doc-av{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;}
+.shift-doc-name{font-size:12.5px;font-weight:600;}
+.shift-doc-dept{font-size:11px;color:var(--text3);}
+.shift-type{margin-left:auto;font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;}
+.st-morn{background:rgba(255,201,71,0.12);color:var(--accent4);}
+.st-aft{background:rgba(59,158,255,0.12);color:var(--accent2);}
+.st-night{background:rgba(167,139,250,0.12);color:var(--accent5);}
+.add-shift-form{padding:16px;}
+.asf-field{margin-bottom:10px;}
+.asf-field label{font-size:11px;font-weight:600;color:var(--text2);display:block;margin-bottom:5px;}
+.asf-field select,.asf-field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.18s;}
+.asf-field select:focus,.asf-field input:focus{border-color:rgba(0,212,170,0.35);}
+.dept-stats{display:flex;flex-direction:column;gap:8px;padding:14px 16px;}
+.ds-row{display:flex;align-items:center;justify-content:space-between;}
+.ds-dept{font-size:12.5px;font-weight:500;}
+.ds-bar-wrap{flex:1;margin:0 12px;height:4px;background:var(--surface2);border-radius:10px;overflow:hidden;}
+.ds-bar{height:100%;border-radius:10px;}
+.ds-count{font-size:12px;color:var(--text2);}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:10px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  .sidebar{transform:translateX(-100%);}
+  .main{margin-left:0;}
+  .kpi-grid,.billing-top{grid-template-columns:repeat(2,1fr);}
+  .dash-mid,.dash-bot,.billing-main,.reg-layout,.sched-layout{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🏥</div>
+      <div class="logo-name">Medi<span>Core</span></div>
+    </div>
+    <div class="logo-tag">Hospital Management System</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-group">
+      <div class="nav-group-label">Overview</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="ni">📊</span>Dashboard</div>
+      <div class="nav-item" onclick="showPage('dashboard',this)"><span class="ni">📅</span>Appointments<span class="nav-badge">12</span></div>
+      <div class="nav-item" onclick="showPage('dashboard',this)"><span class="ni">📈</span>Analytics</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Patients</div>
+      <div class="nav-item" onclick="showPage('registration',this)"><span class="ni">📝</span>Registration</div>
+      <div class="nav-item" onclick="showPage('dashboard',this)"><span class="ni">👥</span>All Patients</div>
+      <div class="nav-item" onclick="showPage('dashboard',this)"><span class="ni">🛏️</span>Admissions</div>
+      <div class="nav-item" onclick="showPage('dashboard',this)"><span class="ni">🧪</span>Lab Reports<span class="nav-badge teal">5</span></div>
+      <div class="nav-item" onclick="showPage('dashboard',this)"><span class="ni">💊</span>Prescriptions</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Staff</div>
+      <div class="nav-item" onclick="showPage('scheduling',this)"><span class="ni">🗓️</span>Doctor Scheduling</div>
+      <div class="nav-item" onclick="showPage('dashboard',this)"><span class="ni">👨‍⚕️</span>Doctors</div>
+      <div class="nav-item" onclick="showPage('dashboard',this)"><span class="ni">👩‍⚕️</span>Nurses</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Finance</div>
+      <div class="nav-item" onclick="showPage('billing',this)"><span class="ni">🏦</span>Billing<span class="nav-badge">3</span></div>
+      <div class="nav-item" onclick="showPage('dashboard',this)"><span class="ni">📦</span>Inventory</div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">System</div>
+      <div class="nav-item" onclick="showPage('dashboard',this)"><span class="ni">⚙️</span>Settings</div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="u-av">AD</div>
+      <div><div class="u-name">Dr. A. Desai</div><div class="u-role">Admin · Pune</div></div>
+      <div class="u-dot"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="page-info">
+      <h1 id="topbar-title">Dashboard</h1>
+      <p id="topbar-sub">Wednesday, 18 March 2026 · MediCore HMS v2.4</p>
+    </div>
+    <div class="topbar-right">
+      <div class="search-bar">🔍<input type="text" placeholder="Search patients, doctors, bills…"/></div>
+      <div class="icon-btn">🔔<span class="notif-dot"></span></div>
+      <div class="icon-btn">⚙️</div>
+      <div class="u-av" style="cursor:pointer">AD</div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: DASHBOARD ══ -->
+  <div class="page active" id="page-dashboard">
+    <div class="kpi-grid">
+      <div class="kpi k1"><div class="kpi-top"><div class="kpi-ico">🏥</div><div class="kpi-chg up">↑ 4.2%</div></div><div class="kpi-val">1,284</div><div class="kpi-lbl">Patients Today</div></div>
+      <div class="kpi k2"><div class="kpi-top"><div class="kpi-ico">🛏️</div><div class="kpi-chg up">↑ 1.8%</div></div><div class="kpi-val">342</div><div class="kpi-lbl">Beds Occupied</div></div>
+      <div class="kpi k3"><div class="kpi-top"><div class="kpi-ico">🚑</div><div class="kpi-chg dn">↓ 2.1%</div></div><div class="kpi-val">18</div><div class="kpi-lbl">Emergency Cases</div></div>
+      <div class="kpi k4"><div class="kpi-top"><div class="kpi-ico">💰</div><div class="kpi-chg up">↑ 6.5%</div></div><div class="kpi-val">₹4.2L</div><div class="kpi-lbl">Revenue Today</div></div>
+    </div>
+    <div class="dash-mid">
+      <div class="card">
+        <div class="card-head"><div class="card-head-left"><div class="ct">Today's Appointments</div><div class="cs">48 scheduled</div></div><button class="btn-ghost">View All</button></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Patient</th><th>Doctor</th><th>Time</th><th>Type</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><div class="pat-cell"><div class="av" style="background:linear-gradient(135deg,#00d4aa,#3b9eff)">PR</div><div><div class="pn">Priya Rao</div><div class="pid">#PT-4821</div></div></div></td><td style="color:var(--text2);font-size:13px">Dr. Sharma</td><td style="font-size:13px;font-weight:600">09:00 AM</td><td style="font-size:12px;color:var(--text2)">General</td><td><span class="pill pill-green">Confirmed</span></td></tr>
+            <tr><td><div class="pat-cell"><div class="av" style="background:linear-gradient(135deg,#ff6b6b,#ffc947)">AK</div><div><div class="pn">Arjun Kumar</div><div class="pid">#PT-3304</div></div></div></td><td style="color:var(--text2);font-size:13px">Dr. Mehra</td><td style="font-size:13px;font-weight:600">09:30 AM</td><td style="font-size:12px;color:var(--text2)">Cardiology</td><td><span class="pill pill-green">Confirmed</span></td></tr>
+            <tr><td><div class="pat-cell"><div class="av" style="background:linear-gradient(135deg,#a78bfa,#ec4899)">SJ</div><div><div class="pn">Sneha Joshi</div><div class="pid">#PT-5019</div></div></div></td><td style="color:var(--text2);font-size:13px">Dr. Patil</td><td style="font-size:13px;font-weight:600">10:15 AM</td><td style="font-size:12px;color:var(--text2)">Paediatrics</td><td><span class="pill pill-yellow">Pending</span></td></tr>
+            <tr><td><div class="pat-cell"><div class="av" style="background:linear-gradient(135deg,#3b9eff,#a78bfa)">RM</div><div><div class="pn">Ravi Mahajan</div><div class="pid">#PT-2213</div></div></div></td><td style="color:var(--text2);font-size:13px">Dr. Singh</td><td style="font-size:13px;font-weight:600">11:00 AM</td><td style="font-size:12px;color:var(--text2)">Ortho</td><td><span class="pill pill-red">Cancelled</span></td></tr>
+            <tr><td><div class="pat-cell"><div class="av" style="background:linear-gradient(135deg,#ffc947,#ff6b6b)">NP</div><div><div class="pn">Nisha Pandey</div><div class="pid">#PT-6102</div></div></div></td><td style="color:var(--text2);font-size:13px">Dr. Sharma</td><td style="font-size:13px;font-weight:600">11:45 AM</td><td style="font-size:12px;color:var(--text2)">General</td><td><span class="pill pill-green">Confirmed</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-head-left"><div class="ct">Bed Occupancy</div><div class="cs">By department</div></div><button class="btn-ghost">Details</button></div>
+        <div class="bed-body">
+          <div class="bed-row"><span class="bed-dept">🫀 Cardiology</span><div class="bed-bar-bg"><div class="bed-bar" style="width:0%;background:linear-gradient(90deg,#ff6b6b,#ffc947)" data-w="88%"></div></div><span class="bed-ct">44/50</span></div>
+          <div class="bed-row"><span class="bed-dept">🧠 Neurology</span><div class="bed-bar-bg"><div class="bed-bar" style="width:0%;background:linear-gradient(90deg,#3b9eff,#00d4aa)" data-w="72%"></div></div><span class="bed-ct">36/50</span></div>
+          <div class="bed-row"><span class="bed-dept">🦴 Orthopaedics</span><div class="bed-bar-bg"><div class="bed-bar" style="width:0%;background:linear-gradient(90deg,#a78bfa,#ec4899)" data-w="60%"></div></div><span class="bed-ct">30/50</span></div>
+          <div class="bed-row"><span class="bed-dept">👶 Paediatrics</span><div class="bed-bar-bg"><div class="bed-bar" style="width:0%;background:linear-gradient(90deg,#ffc947,#00d4aa)" data-w="50%"></div></div><span class="bed-ct">25/50</span></div>
+          <div class="bed-row"><span class="bed-dept">🏥 General Ward</span><div class="bed-bar-bg"><div class="bed-bar" style="width:0%;background:linear-gradient(90deg,#00d4aa,#3b9eff)" data-w="80%"></div></div><span class="bed-ct">120/150</span></div>
+          <div class="bed-row"><span class="bed-dept">🚨 ICU</span><div class="bed-bar-bg"><div class="bed-bar" style="width:0%;background:linear-gradient(90deg,#ff6b6b,#a78bfa)" data-w="95%"></div></div><span class="bed-ct">19/20</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="dash-bot">
+      <div class="card">
+        <div class="card-head"><div class="card-head-left"><div class="ct">Doctors On Duty</div><div class="cs">Today's roster</div></div><button class="btn-ghost" onclick="showPage('scheduling',null)">Schedule</button></div>
+        <div class="doc-row"><div class="doc-av" style="background:linear-gradient(135deg,#00d4aa,#3b9eff)">VS</div><div><div class="doc-name">Dr. Vikram Sharma</div><div class="doc-spec">Cardiology</div></div><div class="doc-st st-av">Available</div></div>
+        <div class="doc-row"><div class="doc-av" style="background:linear-gradient(135deg,#a78bfa,#ec4899)">AM</div><div><div class="doc-name">Dr. Asha Mehra</div><div class="doc-spec">Neurology</div></div><div class="doc-st st-busy">In Surgery</div></div>
+        <div class="doc-row"><div class="doc-av" style="background:linear-gradient(135deg,#ffc947,#ff6b6b)">RP</div><div><div class="doc-name">Dr. Rohit Patil</div><div class="doc-spec">Paediatrics</div></div><div class="doc-st st-av">Available</div></div>
+        <div class="doc-row"><div class="doc-av" style="background:linear-gradient(135deg,#3b9eff,#a78bfa)">KS</div><div><div class="doc-name">Dr. Kavita Singh</div><div class="doc-spec">Orthopaedics</div></div><div class="doc-st st-off">Off Duty</div></div>
+        <div class="doc-row"><div class="doc-av" style="background:linear-gradient(135deg,#ff6b6b,#ffc947)">PD</div><div><div class="doc-name">Dr. Pankaj Dubey</div><div class="doc-spec">General Surgery</div></div><div class="doc-st st-busy">Consulting</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-head-left"><div class="ct">System Alerts</div><div class="cs">Real-time</div></div><button class="btn-ghost">Clear All</button></div>
+        <div class="alert-row"><div class="alert-dot2" style="background:#ff6b6b"></div><div><div class="al-text">ICU capacity at 95% — consider transfers</div><div class="al-time">2 min ago</div></div></div>
+        <div class="alert-row"><div class="alert-dot2" style="background:#ffc947"></div><div><div class="al-text">Blood stock Type O– running critically low</div><div class="al-time">18 min ago</div></div></div>
+        <div class="alert-row"><div class="alert-dot2" style="background:#00d4aa"></div><div><div class="al-text">Patient #PT-4821 lab results ready</div><div class="al-time">35 min ago</div></div></div>
+        <div class="alert-row"><div class="alert-dot2" style="background:#3b9eff"></div><div><div class="al-text">3 new OPD appointments added for PM</div><div class="al-time">1 hr ago</div></div></div>
+        <div class="alert-row"><div class="alert-dot2" style="background:#ffc947"></div><div><div class="al-text">Pharmacy inventory sync completed</div><div class="al-time">2 hr ago</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-head-left"><div class="ct">Quick Stats</div><div class="cs">Live snapshot</div></div></div>
+        <div class="qs-body">
+          <div class="qs-row"><div class="qs-left">🧪 Pending Lab Tests</div><div class="qs-val" style="color:var(--accent4)">27</div></div>
+          <div class="qs-row"><div class="qs-left">🚑 Ambulances Active</div><div class="qs-val" style="color:var(--accent3)">6</div></div>
+          <div class="qs-row"><div class="qs-left">💉 Surgeries Today</div><div class="qs-val" style="color:var(--accent)">9</div></div>
+          <div class="qs-row"><div class="qs-left">📋 Pending Discharge</div><div class="qs-val" style="color:var(--accent2)">14</div></div>
+          <div class="qs-row"><div class="qs-left">👩‍⚕️ Staff on Shift</div><div class="qs-val" style="color:var(--accent)">84</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: PATIENT REGISTRATION ══ -->
+  <div class="page" id="page-registration">
+    <div class="reg-layout">
+      <!-- FORM -->
+      <div class="form-card">
+        <div class="form-steps">
+          <div class="step-tab active" id="stab1"><span class="step-num">1</span>Personal Info</div>
+          <div class="step-tab" id="stab2"><span class="step-num">2</span>Medical History</div>
+          <div class="step-tab" id="stab3"><span class="step-num">3</span>Insurance & Docs</div>
+        </div>
+        <!-- STEP 1 -->
+        <div class="form-body" id="step1">
+          <div class="form-section">
+            <div class="form-section-title">Basic Information</div>
+            <div class="form-grid g3">
+              <div class="field"><label>First Name *</label><input type="text" placeholder="Priya" id="f-fname" oninput="updatePreview()"/></div>
+              <div class="field"><label>Middle Name</label><input type="text" placeholder=""/></div>
+              <div class="field"><label>Last Name *</label><input type="text" placeholder="Rao" id="f-lname" oninput="updatePreview()"/></div>
+            </div>
+            <div class="form-grid g2" style="margin-top:14px">
+              <div class="field"><label>Date of Birth *</label><input type="date" id="f-dob" oninput="updatePreview()"/></div>
+              <div class="field"><label>Gender *</label>
+                <div class="radio-group">
+                  <div class="radio-opt selected" onclick="selectGender(this,'Male')"><div class="radio-dot sel"></div>Male</div>
+                  <div class="radio-opt" onclick="selectGender(this,'Female')"><div class="radio-dot"></div>Female</div>
+                  <div class="radio-opt" onclick="selectGender(this,'Other')"><div class="radio-dot"></div>Other</div>
+                </div>
+              </div>
+            </div>
+            <div class="form-grid g2" style="margin-top:14px">
+              <div class="field"><label>Blood Group *</label><select id="f-blood" onchange="updatePreview()"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+              <div class="field"><label>Marital Status</label><select><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">Contact Details</div>
+            <div class="form-grid g2">
+              <div class="field"><label>Phone Number *</label><input type="tel" placeholder="+91 98765 43210" id="f-phone" oninput="updatePreview()"/></div>
+              <div class="field"><label>Email Address</label><input type="email" placeholder="priya@email.com"/></div>
+            </div>
+            <div class="form-grid" style="margin-top:14px">
+              <div class="field"><label>Address</label><input type="text" placeholder="Flat 12, Kalyani Nagar, Pune, Maharashtra 411006"/></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">Emergency Contact</div>
+            <div class="form-grid g3">
+              <div class="field"><label>Contact Name *</label><input type="text" placeholder="Ramesh Rao"/></div>
+              <div class="field"><label>Relationship</label><select><option>Spouse</option><option>Parent</option><option>Sibling</option><option>Child</option><option>Friend</option><option>Other</option></select></div>
+              <div class="field"><label>Phone *</label><input type="tel" placeholder="+91 98765 00000"/></div>
+            </div>
+          </div>
+        </div>
+        <!-- STEP 2 (hidden) -->
+        <div class="form-body" id="step2" style="display:none">
+          <div class="form-section">
+            <div class="form-section-title">Chief Complaint</div>
+            <div class="form-grid">
+              <div class="field"><label>Reason for Visit *</label><textarea placeholder="Describe the primary symptoms or reason for this visit…"></textarea></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">Medical History</div>
+            <div class="form-grid g2">
+              <div class="field"><label>Known Allergies</label><input type="text" placeholder="Penicillin, Dust, Pollen…"/></div>
+              <div class="field"><label>Current Medications</label><input type="text" placeholder="Metformin 500mg, Atorvastatin…"/></div>
+            </div>
+            <div class="form-grid" style="margin-top:14px">
+              <div class="field"><label>Past Surgeries / Hospitalizations</label><textarea placeholder="List any previous surgeries or significant medical events…" style="min-height:65px"></textarea></div>
+            </div>
+            <div class="form-grid g2" style="margin-top:14px">
+              <div class="field"><label>Chronic Conditions</label><input type="text" placeholder="Diabetes, Hypertension, Asthma…"/></div>
+              <div class="field"><label>Family Medical History</label><input type="text" placeholder="Heart disease, Cancer…"/></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">Vitals (Initial)</div>
+            <div class="form-grid g3">
+              <div class="field"><label>Height (cm)</label><input type="number" placeholder="165"/></div>
+              <div class="field"><label>Weight (kg)</label><input type="number" placeholder="62"/></div>
+              <div class="field"><label>Blood Pressure</label><input type="text" placeholder="120/80 mmHg"/></div>
+            </div>
+          </div>
+        </div>
+        <!-- STEP 3 (hidden) -->
+        <div class="form-body" id="step3" style="display:none">
+          <div class="form-section">
+            <div class="form-section-title">Insurance Details</div>
+            <div class="form-grid g2">
+              <div class="field"><label>Insurance Provider</label><input type="text" placeholder="Star Health Insurance"/></div>
+              <div class="field"><label>Policy Number</label><input type="text" placeholder="SH-2024-00987654"/></div>
+            </div>
+            <div class="form-grid g2" style="margin-top:14px">
+              <div class="field"><label>Coverage Amount (₹)</label><input type="number" placeholder="500000"/></div>
+              <div class="field"><label>Valid Until</label><input type="date"/></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">Admission Details</div>
+            <div class="form-grid g2">
+              <div class="field"><label>Admission Type *</label><select><option>OPD (Outpatient)</option><option>IPD (Inpatient)</option><option>Emergency</option><option>Day Care</option></select></div>
+              <div class="field"><label>Assigned Doctor *</label><select><option>Dr. Vikram Sharma — Cardiology</option><option>Dr. Asha Mehra — Neurology</option><option>Dr. Rohit Patil — Paediatrics</option><option>Dr. Kavita Singh — Orthopaedics</option><option>Dr. Pankaj Dubey — General Surgery</option></select></div>
+            </div>
+            <div class="form-grid g2" style="margin-top:14px">
+              <div class="field"><label>Ward / Room Preference</label><select><option>General Ward</option><option>Semi-Private</option><option>Private Room</option><option>ICU</option></select></div>
+              <div class="field"><label>Referral Source</label><select><option>Walk-in</option><option>Referred by Doctor</option><option>Emergency</option><option>Online Booking</option></select></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">Documents</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <div style="flex:1;min-width:180px;border:2px dashed var(--border2);border-radius:10px;padding:20px;text-align:center;cursor:pointer;color:var(--text3);font-size:13px;transition:border-color 0.18s" onmouseover="this.style.borderColor='rgba(0,212,170,0.4)'" onmouseout="this.style.borderColor=''">📄<br/>ID Proof<br/><small>Aadhaar / PAN</small></div>
+              <div style="flex:1;min-width:180px;border:2px dashed var(--border2);border-radius:10px;padding:20px;text-align:center;cursor:pointer;color:var(--text3);font-size:13px;transition:border-color 0.18s" onmouseover="this.style.borderColor='rgba(0,212,170,0.4)'" onmouseout="this.style.borderColor=''">📋<br/>Insurance Card<br/><small>Policy Document</small></div>
+              <div style="flex:1;min-width:180px;border:2px dashed var(--border2);border-radius:10px;padding:20px;text-align:center;cursor:pointer;color:var(--text3);font-size:13px;transition:border-color 0.18s" onmouseover="this.style.borderColor='rgba(0,212,170,0.4)'" onmouseout="this.style.borderColor=''">🩺<br/>Medical Reports<br/><small>Previous Records</small></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-footer">
+          <button class="btn-secondary" id="btn-back" style="display:none" onclick="prevStep()">← Back</button>
+          <button class="btn-primary" id="btn-next" onclick="nextStep()">Next Step →</button>
+        </div>
+      </div>
+      <!-- SIDEBAR PREVIEW -->
+      <div class="reg-side">
+        <div class="side-card">
+          <h3>🪪 Patient Preview</h3>
+          <div class="id-box" style="margin-bottom:14px">
+            <div class="id-label">Patient ID</div>
+            <div class="id-val">#PT-7248</div>
+          </div>
+          <div class="preview-field"><div class="pf-label">Full Name</div><div class="pf-val" id="prev-name"><span class="pf-empty">—</span></div></div>
+          <div class="preview-field"><div class="pf-label">Date of Birth</div><div class="pf-val" id="prev-dob"><span class="pf-empty">—</span></div></div>
+          <div class="preview-field"><div class="pf-label">Gender</div><div class="pf-val" id="prev-gender">Male</div></div>
+          <div class="preview-field"><div class="pf-label">Blood Group</div><div class="pf-val" id="prev-blood"><span class="pf-empty">—</span></div></div>
+          <div class="preview-field"><div class="pf-label">Phone</div><div class="pf-val" id="prev-phone"><span class="pf-empty">—</span></div></div>
+          <div class="preview-field"><div class="pf-label">Registration Date</div><div class="pf-val">18 March 2026</div></div>
+        </div>
+        <div class="side-card">
+          <h3>📋 Registration Checklist</h3>
+          <div class="checklist">
+            <div class="check-item"><span class="ci">☑️</span>Personal Information</div>
+            <div class="check-item" id="chk2"><span class="ci">⬜</span>Medical History</div>
+            <div class="check-item" id="chk3"><span class="ci">⬜</span>Insurance Details</div>
+            <div class="check-item" id="chk4"><span class="ci">⬜</span>Documents Uploaded</div>
+          </div>
+        </div>
+        <div class="side-card" style="background:linear-gradient(135deg,rgba(0,212,170,0.08),rgba(59,158,255,0.08));border-color:rgba(0,212,170,0.2)">
+          <h3 style="color:var(--accent)">ℹ️ Quick Tips</h3>
+          <p style="font-size:12.5px;color:var(--text2);line-height:1.6">Fields marked with <strong style="color:var(--accent3)">*</strong> are mandatory. Ensure Aadhaar number is verified before submission. Lab reports can be uploaded post-registration.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: BILLING ══ -->
+  <div class="page" id="page-billing">
+    <div class="billing-top">
+      <div class="bill-kpi bk1"><div class="bk-val">₹18.4L</div><div class="bk-lbl">Monthly Revenue</div></div>
+      <div class="bill-kpi bk2"><div class="bk-val">₹4.2L</div><div class="bk-lbl">Today's Collection</div></div>
+      <div class="bill-kpi bk3"><div class="bk-val">₹1.1L</div><div class="bk-lbl">Pending Dues</div></div>
+      <div class="bill-kpi bk4"><div class="bk-val">247</div><div class="bk-lbl">Bills This Month</div></div>
+    </div>
+    <div class="billing-main">
+      <!-- CREATE INVOICE -->
+      <div class="bill-create">
+        <div class="bill-create-head">
+          <div class="card-head-left"><div class="ct">Create New Invoice</div><div class="cs">Add services and generate bill</div></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none"><option>Select Patient</option><option>Priya Rao — #PT-4821</option><option>Arjun Kumar — #PT-3304</option><option>Sneha Joshi — #PT-5019</option><option>Ravi Mahajan — #PT-2213</option></select>
+          </div>
+        </div>
+        <div class="bill-create-body">
+          <div class="bill-row-head">
+            <div class="bill-col-label">Service / Item</div>
+            <div class="bill-col-label">Category</div>
+            <div class="bill-col-label">Qty</div>
+            <div class="bill-col-label">Amount (₹)</div>
+            <div></div>
+          </div>
+          <div id="bill-items">
+            <div class="bill-item-row">
+              <input type="text" placeholder="Consultation Fee" value="Consultation Fee"/>
+              <select><option>Consultation</option><option>Lab Test</option><option>Medication</option><option>Procedure</option><option>Room Charges</option><option>Surgery</option></select>
+              <input type="number" value="1" min="1" oninput="calcTotal()"/>
+              <input type="number" value="800" placeholder="0" oninput="calcTotal()"/>
+              <button class="rm-btn" onclick="removeRow(this)">×</button>
+            </div>
+            <div class="bill-item-row">
+              <input type="text" placeholder="Blood Test — CBC" value="Blood Test — CBC"/>
+              <select><option>Lab Test</option><option>Consultation</option><option>Medication</option><option>Procedure</option><option>Room Charges</option><option>Surgery</option></select>
+              <input type="number" value="1" min="1" oninput="calcTotal()"/>
+              <input type="number" value="450" placeholder="0" oninput="calcTotal()"/>
+              <button class="rm-btn" onclick="removeRow(this)">×</button>
+            </div>
+            <div class="bill-item-row">
+              <input type="text" placeholder="Chest X-Ray" value="Chest X-Ray"/>
+              <select><option>Procedure</option><option>Consultation</option><option>Lab Test</option><option>Medication</option><option>Room Charges</option><option>Surgery</option></select>
+              <input type="number" value="1" min="1" oninput="calcTotal()"/>
+              <input type="number" value="1200" placeholder="0" oninput="calcTotal()"/>
+              <button class="rm-btn" onclick="removeRow(this)">×</button>
+            </div>
+          </div>
+          <button class="add-line-btn" onclick="addBillRow()">＋ Add Line Item</button>
+          <div class="bill-summary">
+            <div class="bs-row"><span>Subtotal</span><span id="subtotal">₹2,450</span></div>
+            <div class="bs-row"><span>Discount (5%)</span><span id="discount" style="color:var(--accent)">− ₹122</span></div>
+            <div class="bs-row"><span>GST (18%)</span><span id="tax">₹441</span></div>
+            <div class="bs-row"><span>Total Payable</span><span id="total" style="color:var(--accent)">₹2,769</span></div>
+          </div>
+          <div style="margin-bottom:14px">
+            <div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;">Payment Mode</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div class="radio-opt selected" onclick="selectPay(this)"><div class="radio-dot sel"></div>Cash</div>
+              <div class="radio-opt" onclick="selectPay(this)"><div class="radio-dot"></div>Card</div>
+              <div class="radio-opt" onclick="selectPay(this)"><div class="radio-dot"></div>UPI</div>
+              <div class="radio-opt" onclick="selectPay(this)"><div class="radio-dot"></div>Insurance</div>
+              <div class="radio-opt" onclick="selectPay(this)"><div class="radio-dot"></div>NEFT</div>
+            </div>
+          </div>
+          <div class="bill-actions">
+            <button class="btn-primary" onclick="alert('✅ Invoice generated & saved!')">🖨️ Generate Invoice</button>
+            <button class="btn-secondary">📧 Send to Patient</button>
+            <button class="btn-secondary">💾 Save Draft</button>
+          </div>
+        </div>
+      </div>
+      <!-- RECENT BILLS -->
+      <div class="bill-list-panel">
+        <div class="card-head"><div class="card-head-left"><div class="ct">Recent Bills</div><div class="cs">Last 7 days</div></div><button class="btn-ghost">All Bills</button></div>
+        <div class="bill-list-item"><div class="bli-av" style="background:linear-gradient(135deg,#00d4aa,#3b9eff)">PR</div><div><div class="bli-name">Priya Rao</div><div class="bli-id">#INV-2048 · Consultation</div></div><div class="bli-amt"><div class="bli-val">₹2,800</div><div class="bili-date" style="font-size:11px;color:var(--text3)">Today</div></div><span class="pill pill-green" style="margin-left:8px">Paid</span></div>
+        <div class="bill-list-item"><div class="bli-av" style="background:linear-gradient(135deg,#ff6b6b,#ffc947)">AK</div><div><div class="bli-name">Arjun Kumar</div><div class="bli-id">#INV-2047 · Cardiology</div></div><div class="bli-amt"><div class="bli-val">₹18,500</div><div class="bli-date" style="font-size:11px;color:var(--text3)">Today</div></div><span class="pill pill-yellow" style="margin-left:8px">Pending</span></div>
+        <div class="bill-list-item"><div class="bli-av" style="background:linear-gradient(135deg,#a78bfa,#ec4899)">SJ</div><div><div class="bli-name">Sneha Joshi</div><div class="bli-id">#INV-2046 · Paediatrics</div></div><div class="bli-amt"><div class="bli-val">₹4,200</div><div class="bli-date" style="font-size:11px;color:var(--text3)">Yesterday</div></div><span class="pill pill-green" style="margin-left:8px">Paid</span></div>
+        <div class="bill-list-item"><div class="bli-av" style="background:linear-gradient(135deg,#3b9eff,#a78bfa)">RM</div><div><div class="bli-name">Ravi Mahajan</div><div class="bli-id">#INV-2045 · Orthopaedics</div></div><div class="bli-amt"><div class="bli-val">₹32,000</div><div class="bli-date" style="font-size:11px;color:var(--text3)">Yesterday</div></div><span class="pill pill-red" style="margin-left:8px">Overdue</span></div>
+        <div class="bill-list-item"><div class="bli-av" style="background:linear-gradient(135deg,#ffc947,#ff6b6b)">NP</div><div><div class="bli-name">Nisha Pandey</div><div class="bli-id">#INV-2044 · General</div></div><div class="bli-amt"><div class="bli-val">₹1,100</div><div class="bli-date" style="font-size:11px;color:var(--text3)">17 Mar</div></div><span class="pill pill-green" style="margin-left:8px">Paid</span></div>
+        <div class="bill-list-item"><div class="bli-av" style="background:linear-gradient(135deg,#00d4aa,#ffc947)">MK</div><div><div class="bli-name">Mohit Kulkarni</div><div class="bli-id">#INV-2043 · Surgery</div></div><div class="bli-amt"><div class="bli-val">₹85,000</div><div class="bli-date" style="font-size:11px;color:var(--text3)">16 Mar</div></div><span class="pill pill-blue" style="margin-left:8px">Insurance</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: SCHEDULING ══ -->
+  <div class="page" id="page-scheduling">
+    <div class="sched-layout">
+      <!-- CALENDAR -->
+      <div class="cal-card">
+        <div class="cal-head">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+          <div class="cal-month" id="cal-month-label">March 2026</div>
+          <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid">
+          <!-- Days of week -->
+          <div class="cal-day-label">Sun</div><div class="cal-day-label">Mon</div><div class="cal-day-label">Tue</div><div class="cal-day-label">Wed</div><div class="cal-day-label">Thu</div><div class="cal-day-label">Fri</div><div class="cal-day-label">Sat</div>
+        </div>
+      </div>
+      <!-- SIDE PANELS -->
+      <div class="sched-side">
+        <!-- Shift roster -->
+        <div class="shift-card">
+          <div class="card-head"><div class="card-head-left"><div class="ct">Today's Shifts</div><div class="cs">18 March 2026</div></div></div>
+          <div class="shift-item"><div class="shift-time">06:00–14:00</div><div class="shift-doc-av" style="background:linear-gradient(135deg,#ffc947,#ff6b6b)">VS</div><div><div class="shift-doc-name">Dr. Vikram Sharma</div><div class="shift-doc-dept">Cardiology</div></div><div class="shift-type st-morn">Morning</div></div>
+          <div class="shift-item"><div class="shift-time">08:00–16:00</div><div class="shift-doc-av" style="background:linear-gradient(135deg,#00d4aa,#3b9eff)">RP</div><div><div class="shift-doc-name">Dr. Rohit Patil</div><div class="shift-doc-dept">Paediatrics</div></div><div class="shift-type st-morn">Morning</div></div>
+          <div class="shift-item"><div class="shift-time">14:00–22:00</div><div class="shift-doc-av" style="background:linear-gradient(135deg,#a78bfa,#ec4899)">AM</div><div><div class="shift-doc-name">Dr. Asha Mehra</div><div class="shift-doc-dept">Neurology</div></div><div class="shift-type st-aft">Afternoon</div></div>
+          <div class="shift-item"><div class="shift-time">14:00–22:00</div><div class="shift-doc-av" style="background:linear-gradient(135deg,#3b9eff,#a78bfa)">PD</div><div><div class="shift-doc-name">Dr. Pankaj Dubey</div><div class="shift-doc-dept">General Surgery</div></div><div class="shift-type st-aft">Afternoon</div></div>
+          <div class="shift-item"><div class="shift-time">22:00–06:00</div><div class="shift-doc-av" style="background:linear-gradient(135deg,#ff6b6b,#ffc947)">KS</div><div><div class="shift-doc-name">Dr. Kavita Singh</div><div class="shift-doc-dept">Orthopaedics</div></div><div class="shift-type st-night">Night</div></div>
+        </div>
+        <!-- Add Shift -->
+        <div class="shift-card">
+          <div class="card-head"><div class="card-head-left"><div class="ct">Assign Shift</div><div class="cs">Schedule a new shift</div></div></div>
+          <div class="add-shift-form">
+            <div class="asf-field"><label>Doctor</label><select><option>Dr. Vikram Sharma — Cardiology</option><option>Dr. Asha Mehra — Neurology</option><option>Dr. Rohit Patil — Paediatrics</option><option>Dr. Kavita Singh — Orthopaedics</option><option>Dr. Pankaj Dubey — Surgery</option></select></div>
+            <div class="asf-field"><label>Date</label><input type="date" value="2026-03-18"/></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="asf-field"><label>Start Time</label><input type="time" value="08:00"/></div>
+              <div class="asf-field"><label>End Time</label><input type="time" value="16:00"/></div>
+            </div>
+            <div class="asf-field"><label>Shift Type</label><select><option>Morning</option><option>Afternoon</option><option>Night</option><option>On-Call</option></select></div>
+            <button class="btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="alert('✅ Shift assigned successfully!')">+ Assign Shift</button>
+          </div>
+        </div>
+        <!-- Department coverage -->
+        <div class="shift-card">
+          <div class="card-head"><div class="card-head-left"><div class="ct">Dept. Coverage</div><div class="cs">Doctors per dept today</div></div></div>
+          <div class="dept-stats">
+            <div class="ds-row"><div class="ds-dept">🫀 Cardiology</div><div class="ds-bar-wrap"><div class="ds-bar" style="width:80%;background:linear-gradient(90deg,#ff6b6b,#ffc947)"></div></div><div class="ds-count">4 docs</div></div>
+            <div class="ds-row"><div class="ds-dept">🧠 Neurology</div><div class="ds-bar-wrap"><div class="ds-bar" style="width:60%;background:linear-gradient(90deg,#3b9eff,#00d4aa)"></div></div><div class="ds-count">3 docs</div></div>
+            <div class="ds-row"><div class="ds-dept">🦴 Orthopaedics</div><div class="ds-bar-wrap"><div class="ds-bar" style="width:40%;background:linear-gradient(90deg,#a78bfa,#ec4899)"></div></div><div class="ds-count">2 docs</div></div>
+            <div class="ds-row"><div class="ds-dept">👶 Paediatrics</div><div class="ds-bar-wrap"><div class="ds-bar" style="width:60%;background:linear-gradient(90deg,#ffc947,#00d4aa)"></div></div><div class="ds-count">3 docs</div></div>
+            <div class="ds-row"><div class="ds-dept">🚨 ICU</div><div class="ds-bar-wrap"><div class="ds-bar" style="width:40%;background:linear-gradient(90deg,#ff6b6b,#a78bfa)"></div></div><div class="ds-count">2 docs</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── PAGE SWITCHING ──
+const titles = {
+  dashboard: ['Dashboard', 'Wednesday, 18 March 2026 · Here\'s what\'s happening today'],
+  registration: ['Patient Registration', 'Register a new patient · Step-by-step form'],
+  billing: ['Billing Module', 'Create invoices · Track payments · View dues'],
+  scheduling: ['Doctor Scheduling', 'Manage shifts · View calendar · Assign rosters']
+};
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('topbar-title').textContent = titles[id][0];
+  document.getElementById('topbar-sub').textContent = titles[id][1];
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (id === 'dashboard') animateBeds();
+  if (id === 'scheduling') renderCalendar();
+}
+
+// ── BED BARS ──
+function animateBeds() {
+  document.querySelectorAll('.bed-bar').forEach(b => {
+    const w = b.getAttribute('data-w');
+    b.style.width = '0';
+    setTimeout(() => { b.style.width = w; }, 100);
+  });
+}
+
+// ── REGISTRATION STEPS ──
+let currentStep = 1;
+function nextStep() {
+  if (currentStep < 3) {
+    currentStep++;
+    updateSteps();
+  } else {
+    alert('✅ Patient registered successfully! ID: #PT-7248');
+  }
+}
+function prevStep() {
+  if (currentStep > 1) { currentStep--; updateSteps(); }
+}
+function updateSteps() {
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('step' + i).style.display = i === currentStep ? 'block' : 'none';
+    const tab = document.getElementById('stab' + i);
+    tab.classList.remove('active', 'done');
+    if (i === currentStep) tab.classList.add('active');
+    else if (i < currentStep) tab.classList.add('done');
+  }
+  document.getElementById('btn-back').style.display = currentStep > 1 ? 'inline-flex' : 'none';
+  document.getElementById('btn-next').textContent = currentStep === 3 ? '✅ Register Patient' : 'Next Step →';
+  if (currentStep >= 2) { document.getElementById('chk2').querySelector('.ci').textContent = '☑️'; }
+  if (currentStep >= 3) { document.getElementById('chk3').querySelector('.ci').textContent = '☑️'; }
+}
+function updatePreview() {
+  const fn = document.getElementById('f-fname').value;
+  const ln = document.getElementById('f-lname').value;
+  const dob = document.getElementById('f-dob').value;
+  const blood = document.getElementById('f-blood').value;
+  const phone = document.getElementById('f-phone').value;
+  document.getElementById('prev-name').innerHTML = (fn || ln) ? `<strong>${fn} ${ln}</strong>` : '<span class="pf-empty">—</span>';
+  document.getElementById('prev-dob').innerHTML = dob ? dob : '<span class="pf-empty">—</span>';
+  document.getElementById('prev-blood').innerHTML = blood ? `<span class="pill pill-red" style="display:inline-flex">${blood}</span>` : '<span class="pf-empty">—</span>';
+  document.getElementById('prev-phone').innerHTML = phone ? phone : '<span class="pf-empty">—</span>';
+}
+function selectGender(el, val) {
+  document.querySelectorAll('#step1 .radio-opt').forEach(r => {
+    r.classList.remove('selected');
+    r.querySelector('.radio-dot').classList.remove('sel');
+  });
+  el.classList.add('selected');
+  el.querySelector('.radio-dot').classList.add('sel');
+  document.getElementById('prev-gender').textContent = val;
+}
+
+// ── BILLING ──
+function calcTotal() {
+  let sub = 0;
+  document.querySelectorAll('.bill-item-row').forEach(row => {
+    const inputs = row.querySelectorAll('input[type=number]');
+    const qty = parseFloat(inputs[0].value) || 0;
+    const amt = parseFloat(inputs[1].value) || 0;
+    sub += qty * amt;
+  });
+  const disc = sub * 0.05;
+  const tax = (sub - disc) * 0.18;
+  const total = sub - disc + tax;
+  document.getElementById('subtotal').textContent = '₹' + sub.toLocaleString('en-IN');
+  document.getElementById('discount').textContent = '− ₹' + Math.round(disc).toLocaleString('en-IN');
+  document.getElementById('tax').textContent = '₹' + Math.round(tax).toLocaleString('en-IN');
+  document.getElementById('total').textContent = '₹' + Math.round(total).toLocaleString('en-IN');
+}
+function addBillRow() {
+  const row = document.createElement('div');
+  row.className = 'bill-item-row';
+  row.innerHTML = `<input type="text" placeholder="Service name"/><select><option>Consultation</option><option>Lab Test</option><option>Medication</option><option>Procedure</option><option>Room Charges</option><option>Surgery</option></select><input type="number" value="1" min="1" oninput="calcTotal()"/><input type="number" placeholder="0" oninput="calcTotal()"/><button class="rm-btn" onclick="removeRow(this)">×</button>`;
+  document.getElementById('bill-items').appendChild(row);
+}
+function removeRow(btn) {
+  btn.closest('.bill-item-row').remove();
+  calcTotal();
+}
+function selectPay(el) {
+  document.querySelectorAll('#page-billing .radio-opt').forEach(r => {
+    r.classList.remove('selected');
+    r.querySelector('.radio-dot').classList.remove('sel');
+  });
+  el.classList.add('selected');
+  el.querySelector('.radio-dot').classList.add('sel');
+}
+
+// ── CALENDAR ──
+let calYear = 2026, calMonth = 2; // 0-indexed, so 2 = March
+const events = {
+  '2026-3-4': [{text:'Dr. Sharma', cls:'ce-teal'},{text:'Dr. Mehra', cls:'ce-blue'}],
+  '2026-3-7': [{text:'Dr. Patil', cls:'ce-purple'}],
+  '2026-3-11': [{text:'Dr. Singh', cls:'ce-red'},{text:'Dr. Dubey', cls:'ce-teal'}],
+  '2026-3-14': [{text:'Dr. Sharma', cls:'ce-blue'}],
+  '2026-3-18': [{text:'Dr. Sharma', cls:'ce-teal'},{text:'Dr. Patil', cls:'ce-blue'},{text:'Dr. Mehra', cls:'ce-purple'}],
+  '2026-3-20': [{text:'Dr. Singh', cls:'ce-red'}],
+  '2026-3-25': [{text:'Dr. Dubey', cls:'ce-teal'},{text:'Dr. Sharma', cls:'ce-blue'}],
+  '2026-3-28': [{text:'Dr. Mehra', cls:'ce-purple'}],
+};
+const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function renderCalendar() {
+  const grid = document.getElementById('cal-grid');
+  document.getElementById('cal-month-label').textContent = monthNames[calMonth] + ' ' + calYear;
+  // Remove day cells only (keep headers = first 7)
+  while (grid.children.length > 7) grid.removeChild(grid.lastChild);
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+  const today = new Date();
+  // Prev month padding
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const d = document.createElement('div');
+    d.className = 'cal-day other-month';
+    d.innerHTML = `<div class="day-num">${daysInPrev - i}</div>`;
+    grid.appendChild(d);
+  }
+  // Current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const cell = document.createElement('div');
+    const isToday = d === 18 && calMonth === 2 && calYear === 2026;
+    cell.className = 'cal-day' + (isToday ? ' today' : '');
+    let html = `<div class="day-num">${d}</div>`;
+    const key = `${calYear}-${calMonth + 1}-${d}`;
+    if (events[key]) events[key].forEach(e => { html += `<div class="cal-event ${e.cls}">${e.text}</div>`; });
+    cell.innerHTML = html;
+    grid.appendChild(cell);
+  }
+  // Next month padding
+  const total = firstDay + daysInMonth;
+  const rem = total % 7 === 0 ? 0 : 7 - (total % 7);
+  for (let i = 1; i <= rem; i++) {
+    const d = document.createElement('div');
+    d.className = 'cal-day other-month';
+    d.innerHTML = `<div class="day-num">${i}</div>`;
+    grid.appendChild(d);
+  }
+}
+function changeMonth(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+// ── INIT ──
+window.addEventListener('load', () => {
+  animateBeds();
+  calcTotal();
+  renderCalendar();
+});
+</script>
+</body>
+</html>
